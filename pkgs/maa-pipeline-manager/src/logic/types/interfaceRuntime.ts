@@ -65,6 +65,15 @@ export type ControllerRuntimeVariant =
       ]
     }
   | {
+      // CDP 浏览器控制器。Attach/Endpoint 需传选中的 target_id；Launch 传空字符串
+      type: 'browser'
+      args: [
+        target_id: string,
+        connection: maa.BrowserConnection,
+        input_method: maa.ScreencapOrInputMethods
+      ]
+    }
+  | {
       type: 'vscFixed'
       args: [image: string]
     }

@@ -58,6 +58,7 @@ test("interface: root/entry orders follow protocol doc, arrays untouched", async
             },
             controller: [
                 {
+                    browser: {},
                     linux: {},
                     gamepad: {},
                     playcover: {},
@@ -136,6 +137,7 @@ test("interface: root/entry orders follow protocol doc, arrays untouched", async
         "playcover",
         "gamepad",
         "linux",
+        "browser",
     ]);
     const res = (out.resource as Record<string, unknown>[])[0];
     assert.deepEqual(keys(res), [
@@ -510,6 +512,7 @@ test("interface: 6.x fields (controller platforms/custom, preset controller/pret
             controller: [
                 {
                     custom: {config: {}, library: "x.so"},
+                    browser: {},
                     linux: {},
                     gamepad: {},
                     playcover: {},
@@ -579,6 +582,7 @@ test("interface: 6.x fields (controller platforms/custom, preset controller/pret
         "playcover",
         "gamepad",
         "linux",
+        "browser",
         "custom",
     ]);
 

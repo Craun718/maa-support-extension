@@ -25,7 +25,7 @@ VSCode 插件进程可能无法以管理员权限运行，而某些 MaaFramework
 
 ### 2. 控制器管理
 
-通过 MaaFramework API 管理多种控制器类型（ADB、Win32、PlayCover、Gamepad、Linux、IOS、MacOS、自定义控制器等），提供统一的创建、更新接口。
+通过 MaaFramework API 管理多种控制器类型（ADB、Win32、PlayCover、Gamepad、Linux、IOS、MacOS、Browser、自定义控制器等），提供统一的创建、更新接口。
 
 `updateCtrl` 按 runtime 的屏幕适配字段设置控制器截图缩放：`display_short_side` → `screenshot_target_short_side`、`display_long_side` → `screenshot_target_long_side`、`display_expand` → `screenshot_target_expand`、`display_raw` → `screenshot_use_raw_size`。四者互斥，按 short → long → expand → raw 的顺序取第一个有值的字段。
 
@@ -49,6 +49,11 @@ MacOS 控制器（需 MaaFramework ≥ 5.10.0，仅 macOS）：
 - 通过 `maa.MacOSController` 创建；`window_id` 取自用户配置（`MacOSController.find()` 返回的窗口句柄数值），缺省时报错；客户端扫描时按 interface 元数据 `macos.title_regex` 过滤窗口
 - `screencap` / `input` 由 interface 元数据 `macos.screencap` / `macos.input` 映射到 `MacOSScreencapMethod` / `MacOSInputMethod`，未配置时默认 `ScreenCaptureKit` / `GlobalEvent`
 - 非 macOS 平台或框架缺少 `MacOSController` 时 `updateCtrl` 返回 `false` 并记录日志
+
+Browser 控制器（需 MaaFramework ≥ 6.1.0-rc.1，CDP 协议控制单个网页）：
+
+- 通过 `maa.BrowserController` 创建，支持 `Attach` / `Endpoint` / `Launch` 连接模式与 `Mouse` / `Touch` 输入方式
+- 当前框架缺少 `BrowserController`（< 6.1.0-rc.1）时 `updateCtrl` 返回 `false` 并记录日志，页面发现返回空列表；`fetchConstants` 回退 `BrowserConnectionMode` / `BrowserInputMethod` 常量表
 
 ### 3. 任务执行
 
@@ -75,6 +80,7 @@ MacOS 控制器（需 MaaFramework ≥ 5.10.0，仅 macOS）：
 - `refreshWlrCompositor()` — 扫描 Wayland 合成器 socket（`[id, socket_path, socket_name]`，由 MaaToolkit 枚举 `$XDG_RUNTIME_DIR/wayland-*` 并逐个尝试连接）；MaaFramework 不支持 Linux 控制器时返回空列表。`updateCtrl` 与这两个扫描共用 `maa.ts` 中的 `findGamescopeInstances` / `findWlrCompositor`
 - `refreshIos()` — 扫描 xdb 已连接的 iOS 设备（`IOSDevice`）；框架不支持 IOS 控制器或 xdb 未就绪时返回空列表
 - `refreshMacos()` — 扫描 macOS 窗口（`DesktopDevice`）；框架不支持 MacOS 控制器或非 macOS 平台时返回空列表
+- `refreshBrowser(connection)` — 扫描已开启远程调试的浏览器页面（`BrowserPage`）；框架不支持 Browser 控制器或发现失败时返回空列表
 
 ### 6. 截图
 

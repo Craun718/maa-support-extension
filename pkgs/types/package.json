@@ -19,7 +19,7 @@
     "lint": "tsc -p . --noEmit"
   },
   "devDependencies": {
-    "@maaxyz/maa-node": "5.16.1",
+    "@maaxyz/maa-node": "6.1.0-rc.1",
     "@nekosu/maa-pipeline-manager": "workspace:*",
     "@tsconfig/node24": "^24.0.4",
     "@types/node": "^25.3.5",

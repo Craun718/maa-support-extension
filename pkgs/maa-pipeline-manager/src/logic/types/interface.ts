@@ -96,10 +96,33 @@ export type MacOSController = ControllerBase & {
   gamepad?: never
   linux?: never
   ios?: never
+  browser?: never
   macos?: {
     title_regex?: string
     screencap?: keyof typeof maa.MacOSScreencapMethod
     input?: keyof typeof maa.MacOSInputMethod
+  }
+}
+
+export type BrowserController = ControllerBase & {
+  type: 'Browser'
+  adb?: never
+  win32?: never
+  playcover?: never
+  gamepad?: never
+  linux?: never
+  ios?: never
+  macos?: never
+  browser?: {
+    connection?: 'Attach' | 'Launch' | 'Endpoint'
+    input?: 'Mouse' | 'Touch'
+    url?: string
+    endpoint?: string
+    url_regex?: string
+    title_regex?: string
+    headless?: boolean
+    width?: number
+    height?: number
   }
 }
 
@@ -111,6 +134,7 @@ export type Controller =
   | LinuxController
   | IosController
   | MacOSController
+  | BrowserController
 
 export type Resource = EntryBase & {
   name: string

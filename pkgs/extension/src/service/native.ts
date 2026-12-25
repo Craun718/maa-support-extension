@@ -21,6 +21,8 @@ export const linuxControllerMinimumMaaVersion = '5.13.0-beta.3'
 export const iosControllerMinimumMaaVersion = '5.16.0'
 // MacOSController / MacOSScreencapMethod / MacOSInputMethod 自 MaaFramework 5.10.0 起提供
 export const macosControllerMinimumMaaVersion = '5.10.0'
+// BrowserController / BrowserConnectionMode / BrowserInputMethod 自 MaaFramework 6.1.0-rc.1 起提供
+export const browserControllerMinimumMaaVersion = '6.1.0-rc.1'
 
 function fixMinimumVersion(ver: string) {
   if (semVerCompare(ver, minimumMaaVersion) === -1) {

@@ -107,6 +107,7 @@ export type HostToSubApis = {
   refreshWlrCompositor: () => maa.WlRootsCompositor[]
   refreshIos: () => maa.IOSDevice[]
   refreshMacos: () => maa.DesktopDevice[]
+  refreshBrowser: (connection: maa.BrowserConnection) => maa.BrowserPage[]
 
   postTask: (inst: string, task: string, pipeline_override: Record<string, unknown>[]) => boolean
   postStop: (inst: string) => void

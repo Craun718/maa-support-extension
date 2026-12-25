@@ -106,6 +106,20 @@ export async function findMacosWindows() {
   }
 }
 
+// Browser 控制器自 MaaFramework 6.1.0-rc.1 起提供；旧版本 binding 不导出该类，
+// 这里返回空列表而不是抛 TypeError。
+export async function findBrowserPages(connection: maa.BrowserConnection) {
+  if (!maa.BrowserController?.find) {
+    return []
+  }
+  try {
+    return (await maa.BrowserController.find(connection)) ?? []
+  } catch (err) {
+    logger.warn(`Browser page discovery failed: ${String(err)}`)
+    return []
+  }
+}
+
 export async function updateCtrl(runtime: ControllerRuntime) {
   const key = JSON.stringify(runtime)
   if (key !== cacheKey) {
@@ -199,6 +213,12 @@ export async function updateCtrl(runtime: ControllerRuntime) {
       return false
     }
     controller = new maa.MacOSController(...runtime.args)
+  } else if (runtime.type === 'browser') {
+    if (!maa.BrowserController) {
+      logger.info('Browser controller is not supported by the active MaaFramework')
+      return false
+    }
+    controller = new maa.BrowserController(...runtime.args)
   } else if (runtime.type === 'vscFixed') {
     if (!existsSync(runtime.args[0])) {
       return false

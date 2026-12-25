@@ -24,7 +24,7 @@
     "vscode-jsonrpc": "^8.2.1"
   },
   "devDependencies": {
-    "@maaxyz/maa-node": "5.16.1",
+    "@maaxyz/maa-node": "6.1.0-rc.1",
     "@tsconfig/node24": "^24.0.4",
     "@types/node": "^25.3.5",
     "typescript": "^5.9.3"

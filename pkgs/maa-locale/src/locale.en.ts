@@ -47,6 +47,16 @@ export default {
   'maa.pi.error.cannot-find-window-for-controller':
     'Cannot find macOS window for controller {0}, please select a window first',
   'maa.pi.error.invalid-macos-method': 'Invalid macOS screencap/input method for controller {0}',
+  'maa.pi.error.cannot-find-browser-target-for-controller':
+    'Cannot find Browser page target_id for controller {0}, please select a page first',
+  'maa.pi.error.cannot-find-browser-endpoint-for-controller':
+    'Cannot find Browser CDP endpoint for controller {0}, please configure the endpoint first',
+  'maa.pi.error.cannot-find-browser-url-for-controller':
+    'Browser Launch mode requires a url for controller {0}',
+  'maa.pi.error.invalid-browser-connection': 'Invalid Browser connection mode for controller {0}',
+  'maa.pi.error.invalid-browser-input': 'Invalid Browser input method for controller {0}',
+  'maa.pi.error.invalid-browser-viewport':
+    'Browser viewport width and height for controller {0} must be paired integers between 1 and 16384',
   'maa.pi.error.cannot-find-resource': 'Cannot find resource {0}',
   'maa.pi.error.cannot-find-task': 'Cannot find task {0}',
   'maa.pi.error.cannot-find-option': 'Cannot find option {0}',

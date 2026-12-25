@@ -42,6 +42,8 @@ export interface ControllerRuntimeConstants {
   IOSConnectionMethod: typeof maa.IOSConnectionMethod
   MacOSScreencapMethod: typeof maa.MacOSScreencapMethod
   MacOSInputMethod: typeof maa.MacOSInputMethod
+  BrowserConnectionMode: typeof maa.BrowserConnectionMode
+  BrowserInputMethod: typeof maa.BrowserInputMethod
 }
 
 export function buildControllerRuntime(
@@ -296,6 +298,88 @@ export function buildControllerRuntime(
     return {
       type: 'macos',
       args: [windowId, screencap, input],
+
+      ...baseOption
+    }
+  } else if (ctrlInfo.type === 'Browser') {
+    const connectionName = ctrlInfo.browser?.connection ?? 'Attach'
+    if (!(connectionName in constants.BrowserConnectionMode)) {
+      return t('maa.pi.error.invalid-browser-connection', config.controller ?? '<unknown>')
+    }
+    const mode = constants.BrowserConnectionMode[connectionName]
+
+    const inputName = ctrlInfo.browser?.input ?? 'Mouse'
+    if (!(inputName in constants.BrowserInputMethod)) {
+      return t('maa.pi.error.invalid-browser-input', config.controller ?? '<unknown>')
+    }
+    const inputMethod = constants.BrowserInputMethod[inputName]
+
+    const connection: maa.BrowserConnection = { mode }
+    let targetId = ''
+
+    if (connectionName === 'Attach') {
+      const id = config.browser?.target_id
+      if (typeof id !== 'string' || !id) {
+        return t(
+          'maa.pi.error.cannot-find-browser-target-for-controller',
+          config.controller ?? '<unknown>'
+        )
+      }
+      targetId = id
+      if (config.browser?.user_data_dir) {
+        connection.user_data_dir = config.browser.user_data_dir
+      }
+    } else if (connectionName === 'Endpoint') {
+      const endpoint = config.browser?.endpoint || ctrlInfo.browser?.endpoint
+      if (typeof endpoint !== 'string' || !endpoint) {
+        return t(
+          'maa.pi.error.cannot-find-browser-endpoint-for-controller',
+          config.controller ?? '<unknown>'
+        )
+      }
+      const id = config.browser?.target_id
+      if (typeof id !== 'string' || !id) {
+        return t(
+          'maa.pi.error.cannot-find-browser-target-for-controller',
+          config.controller ?? '<unknown>'
+        )
+      }
+      targetId = id
+      connection.endpoint = endpoint
+    } else if (connectionName === 'Launch') {
+      const url = ctrlInfo.browser?.url
+      if (typeof url !== 'string' || !url) {
+        return t(
+          'maa.pi.error.cannot-find-browser-url-for-controller',
+          config.controller ?? '<unknown>'
+        )
+      }
+      connection.url = url
+      if (config.browser?.executable) {
+        connection.executable = config.browser.executable
+      }
+      if (config.browser?.user_data_dir) {
+        connection.user_data_dir = config.browser.user_data_dir
+      }
+      if (ctrlInfo.browser?.headless !== undefined) {
+        connection.headless = ctrlInfo.browser.headless
+      }
+      const width = ctrlInfo.browser?.width
+      const height = ctrlInfo.browser?.height
+      if (width !== undefined || height !== undefined) {
+        const validInt = (v: unknown): v is number =>
+          typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 16384
+        if (!validInt(width) || !validInt(height)) {
+          return t('maa.pi.error.invalid-browser-viewport', config.controller ?? '<unknown>')
+        }
+        connection.width = width
+        connection.height = height
+      }
+    }
+
+    return {
+      type: 'browser',
+      args: [targetId, connection, inputMethod],
 
       ...baseOption
     }

@@ -255,6 +255,71 @@ export class LaunchService extends BaseService {
       }
     }
 
+    if (controller.type === 'Browser') {
+      const modeName = controller.browser?.connection ?? 'Attach'
+      if (modeName !== 'Attach' && modeName !== 'Endpoint') {
+        return null
+      }
+
+      const connection: maa.BrowserConnection = {
+        mode: modeName === 'Endpoint' ? 2 : 0
+      }
+      if (modeName === 'Endpoint') {
+        const endpoint = config.browser?.endpoint || controller.browser?.endpoint
+        if (!endpoint) {
+          return null
+        }
+        connection.endpoint = endpoint
+      } else if (config.browser?.user_data_dir) {
+        connection.user_data_dir = config.browser.user_data_dir
+      }
+
+      const pages = (await ipc.refreshBrowser(connection)) ?? []
+      let matches = pages
+
+      const urlRegex = controller.browser?.url_regex
+      if (urlRegex) {
+        let regex: RegExp
+        try {
+          regex = new RegExp(urlRegex)
+        } catch {
+          return null
+        }
+        matches = matches.filter(page => regex.test(page[2]))
+      }
+
+      const titleRegex = controller.browser?.title_regex
+      if (titleRegex) {
+        let regex: RegExp
+        try {
+          regex = new RegExp(titleRegex)
+        } catch {
+          return null
+        }
+        matches = matches.filter(page => regex.test(page[1]))
+      }
+
+      const current = config.browser?.target_id
+      if (current && matches.some(page => page[0] === current)) {
+        return null
+      }
+      if (matches.length !== 1) {
+        return null
+      }
+
+      const targetId = matches[0][0]
+      if (!targetId) {
+        return null
+      }
+
+      return {
+        browser: {
+          ...config.browser,
+          target_id: targetId
+        }
+      }
+    }
+
     if (controller.type !== 'Win32' && controller.type !== 'Gamepad') {
       return null
     }

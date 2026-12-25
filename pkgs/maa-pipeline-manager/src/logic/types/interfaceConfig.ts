@@ -36,6 +36,17 @@ export type MacosConfig = {
   window_id?: number
 }
 
+export type BrowserConfig = {
+  // Attach / Endpoint 模式下用户选中的页面 target_id
+  target_id?: string
+  // Endpoint 模式下 CDP 地址（用户配置优先于 interface 元数据 browser.endpoint）
+  endpoint?: string
+  // Attach / Launch 模式下浏览器用户数据目录
+  user_data_dir?: string
+  // Launch 模式下浏览器可执行文件路径
+  executable?: string
+}
+
 export type VscFixedConfig = {
   image?: string
 }
@@ -64,6 +75,7 @@ export type InterfaceConfig = {
   linux?: LinuxConfig
   ios?: IosConfig
   macos?: MacosConfig
+  browser?: BrowserConfig
   vscFixed?: VscFixedConfig
 
   resource?: string

@@ -401,6 +401,7 @@ const controllerEntryKeys = [
   'playcover',
   'gamepad',
   'linux',
+  'browser',
   'custom'
 ]
 

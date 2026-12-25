@@ -150,6 +150,11 @@ export type ControlWebToHost =
       command: 'refreshMacos'
     }
   | {
+      // return [target_id: string, title: string, url: string][] | null
+      command: 'refreshBrowser'
+      connection: maa.BrowserConnection
+    }
+  | {
       command: 'configAdb'
       adb: string
       address: string
@@ -182,6 +187,10 @@ export type ControlWebToHost =
   | {
       command: 'configMacos'
       window_id: number
+    }
+  | {
+      command: 'configBrowser'
+      browser: NonNullable<InterfaceConfig['browser']>
     }
   | {
       command: 'uploadImage'

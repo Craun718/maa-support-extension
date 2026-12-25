@@ -7,6 +7,7 @@ import { ipc, setupIpc } from './apis'
 import {
   agentStopped,
   destroyInstance,
+  findBrowserPages,
   findGamescopeInstances,
   findIosDevices,
   findMacosWindows,
@@ -101,6 +102,18 @@ export async function initServer() {
             GlobalEvent: '1',
             PostToPid: '2'
           },
+          // Browser 控制器自 6.1.0-rc.1 起可用；更旧的 binding 不导出这两个常量表，
+          // 这里回退到 MaaDef.h 的固定数值，保证 host 侧常量表形状完整
+          BrowserConnectionMode: maa.BrowserConnectionMode ?? {
+            Attach: 0,
+            Launch: 1,
+            Endpoint: 2
+          },
+          BrowserInputMethod: maa.BrowserInputMethod ?? {
+            Mouse: '1',
+            Touch: '2',
+            Default: '1'
+          },
           Global: {
             version_from_macro: maa.Global.version_from_macro,
             version: maa.Global.version
@@ -131,6 +144,7 @@ export async function initServer() {
       ipc.refreshWlrCompositor = findWlrCompositor
       ipc.refreshIos = findIosDevices
       ipc.refreshMacos = findMacosWindows
+      ipc.refreshBrowser = findBrowserPages
       ipc.postTask = postTask
       ipc.postStop = postStop
       ipc.getKnownTasks = getKnownTasks

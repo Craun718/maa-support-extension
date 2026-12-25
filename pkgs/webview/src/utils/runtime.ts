@@ -64,6 +64,16 @@ export const controllerRuntimeConstants = {
   MacOSInputMethod: {
     GlobalEvent: validationPlaceholder,
     PostToPid: validationPlaceholder
+  },
+  BrowserConnectionMode: {
+    Attach: 0,
+    Launch: 1,
+    Endpoint: 2
+  },
+  BrowserInputMethod: {
+    Mouse: validationPlaceholder,
+    Touch: validationPlaceholder,
+    Default: validationPlaceholder
   }
 } satisfies ControllerRuntimeConstants
 

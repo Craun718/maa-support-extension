@@ -43,6 +43,16 @@ export default {
   'maa.pi.error.cannot-find-window-for-controller':
     '无法找到控制器 {0} 的 MacOS 窗口，请先选择窗口',
   'maa.pi.error.invalid-macos-method': '控制器 {0} 的 MacOS 截图/输入方式无效',
+  'maa.pi.error.cannot-find-browser-target-for-controller':
+    '无法找到控制器 {0} 的 Browser 页面 target_id，请先选择页面',
+  'maa.pi.error.cannot-find-browser-endpoint-for-controller':
+    '无法找到控制器 {0} 的 Browser CDP endpoint，请先配置调试地址',
+  'maa.pi.error.cannot-find-browser-url-for-controller':
+    '控制器 {0} 的 Browser Launch 模式缺少 url 配置',
+  'maa.pi.error.invalid-browser-connection': '控制器 {0} 的 Browser 连接方式无效',
+  'maa.pi.error.invalid-browser-input': '控制器 {0} 的 Browser 输入方式无效',
+  'maa.pi.error.invalid-browser-viewport':
+    '控制器 {0} 的 Browser 视口宽高必须成对且为 1–16384 的整数',
   'maa.pi.error.cannot-find-resource': '无法找到资源 {0}',
   'maa.pi.error.cannot-find-task': '无法找到任务 {0}',
   'maa.pi.error.cannot-find-option': '无法找到选项组 {0}',

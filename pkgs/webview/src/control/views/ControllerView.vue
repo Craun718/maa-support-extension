@@ -14,6 +14,8 @@ import type { DropdownMixedOption } from 'naive-ui/es/dropdown/src/interface'
 import type { SelectMixedOption } from 'naive-ui/es/select/src/interface'
 import { computed, ref } from 'vue'
 
+import type { InterfaceConfig } from '@nekosu/maa-pipeline-manager/logic'
+
 import Tooltip from '../../components/AppTooltip.vue'
 import JsonCode from '../../components/JsonCode.vue'
 import { useLabelMap } from '../../components/task/useCaseLabels'
@@ -371,6 +373,137 @@ async function nativeSelectMacos() {
     }
   } finally {
     selectingMacos.value = false
+  }
+}
+
+// ============ Browser ============
+
+const browserPages = ref<maa.BrowserPage[]>([])
+const refreshingBrowser = ref(false)
+const selectingBrowser = ref(false)
+
+const browserMeta = computed(() => {
+  return (
+    (
+      currentControllerMeta.value as {
+        browser?: {
+          connection?: 'Attach' | 'Launch' | 'Endpoint'
+          input?: 'Mouse' | 'Touch'
+          url?: string
+          endpoint?: string
+          url_regex?: string
+          title_regex?: string
+          headless?: boolean
+          width?: number
+          height?: number
+        }
+      } | null
+    )?.browser ?? {}
+  )
+})
+
+const browserConnection = computed(() => browserMeta.value.connection ?? 'Attach')
+
+const browserConfig = computed(() => hostState.value.interfaceConfigJson?.browser ?? {})
+
+const browserOptions = computed(() => {
+  return browserPages.value.map((info, index) => {
+    return {
+      value: index,
+      label: `${makeBrief(info[1] || info[0])} (${makeBrief(info[2])})`
+    } satisfies SelectMixedOption
+  })
+})
+
+const currBrowserPage = computed(() => {
+  const id = browserConfig.value.target_id
+  if (!id) {
+    return undefined
+  }
+  return browserPages.value.find(info => info[0] === id)
+})
+
+function configBrowser(patch: Partial<NonNullable<InterfaceConfig['browser']>>) {
+  ipc.send({
+    command: 'configBrowser',
+    browser: patch
+  })
+}
+
+async function refreshBrowser() {
+  const modeName = browserConnection.value
+  if (modeName !== 'Attach' && modeName !== 'Endpoint') {
+    browserPages.value = []
+    return
+  }
+
+  let urlRegex: RegExp | undefined
+  let titleRegex: RegExp | undefined
+  try {
+    if (browserMeta.value.url_regex) {
+      urlRegex = new RegExp(browserMeta.value.url_regex)
+    }
+    if (browserMeta.value.title_regex) {
+      titleRegex = new RegExp(browserMeta.value.title_regex)
+    }
+  } catch {
+    browserPages.value = []
+    return
+  }
+
+  const connection: maa.BrowserConnection = {
+    mode: modeName === 'Endpoint' ? 2 : 0
+  }
+  if (modeName === 'Endpoint') {
+    const endpoint = browserConfig.value.endpoint || browserMeta.value.endpoint
+    if (!endpoint) {
+      browserPages.value = []
+      return
+    }
+    connection.endpoint = endpoint
+  } else if (browserConfig.value.user_data_dir) {
+    connection.user_data_dir = browserConfig.value.user_data_dir
+  }
+
+  refreshingBrowser.value = true
+  try {
+    const pages =
+      ((await ipc.call({
+        command: 'refreshBrowser',
+        connection
+      })) as maa.BrowserPage[] | null) ?? []
+    browserPages.value = pages.filter(info => {
+      if (urlRegex && !urlRegex.test(info[2])) {
+        return false
+      }
+      if (titleRegex && !titleRegex.test(info[1])) {
+        return false
+      }
+      return true
+    })
+  } finally {
+    refreshingBrowser.value = false
+  }
+}
+
+async function nativeSelectBrowser() {
+  selectingBrowser.value = true
+  try {
+    const choice = (await ipc.call({
+      command: 'showSelect',
+      options: browserPages.value.map((info, index) => {
+        return {
+          value: index,
+          title: info[1] || info[0],
+          subtitle: info[2]
+        }
+      })
+    })) as number | null
+    if (typeof choice === 'number') {
+      configBrowser({ target_id: browserPages.value[choice]![0] })
+    }
+  } finally {
+    selectingBrowser.value = false
   }
 }
 
@@ -789,6 +922,118 @@ function uploadImage() {
         <n-text v-if="macosMeta.input" depth="3">
           {{ t('maa.control.macos.input') }}: {{ macosMeta.input }}
         </n-text>
+      </n-flex>
+    </n-card>
+  </template>
+  <template v-if="currentType === 'Browser'">
+    <n-card title="Browser" size="small">
+      <template v-if="browserConnection !== 'Launch'" #header-extra>
+        <n-flex>
+          <Tooltip trigger="hover">
+            <template #trigger>
+              <n-button
+                :loading="refreshingBrowser"
+                :disabled="refreshingBrowser || selectingBrowser"
+                @click="refreshBrowser"
+                size="small"
+              >
+                {{ t('maa.control.scan') }}
+              </n-button>
+            </template>
+            {{ t('maa.control.tooltip.scan-browser') }}
+          </Tooltip>
+          <n-popselect
+            :disabled="refreshingBrowser || selectingBrowser || browserOptions.length === 0"
+            trigger="hover"
+            :options="browserOptions"
+            @update:value="v => configBrowser({ target_id: browserPages[v]![0] })"
+            size="small"
+            scrollable
+          >
+            <Tooltip trigger="hover">
+              <template #trigger>
+                <n-button
+                  :loading="selectingBrowser"
+                  :disabled="refreshingBrowser || selectingBrowser || browserOptions.length === 0"
+                  size="small"
+                  @click="nativeSelectBrowser"
+                >
+                  {{ t('maa.control.browser.page-list') }}
+                </n-button>
+              </template>
+              {{ t('maa.control.tooltip.page-list-browser') }}
+            </Tooltip>
+          </n-popselect>
+        </n-flex>
+      </template>
+      <n-flex vertical>
+        <n-text depth="3">
+          {{ t('maa.control.browser.connection') }}: {{ browserConnection }}
+        </n-text>
+        <n-text v-if="browserMeta.input" depth="3">
+          {{ t('maa.control.browser.input') }}: {{ browserMeta.input }}
+        </n-text>
+
+        <template v-if="browserConnection !== 'Launch'">
+          <span
+            >{{ t('maa.control.browser.target-id') }}: {{ browserConfig.target_id || '-' }}</span
+          >
+          <template v-if="currBrowserPage">
+            <span>{{ currBrowserPage[1] }}</span>
+            <span>{{ currBrowserPage[2] }}</span>
+          </template>
+          <template v-if="browserConnection === 'Endpoint'">
+            <n-text depth="3">{{ t('maa.control.browser.endpoint') }}</n-text>
+            <n-input
+              size="small"
+              :value="browserConfig.endpoint ?? ''"
+              :placeholder="browserMeta.endpoint || t('maa.control.browser.endpoint-placeholder')"
+              @update:value="v => configBrowser({ endpoint: v || undefined })"
+            />
+          </template>
+          <template v-if="browserConnection === 'Attach'">
+            <n-text depth="3">{{ t('maa.control.browser.user-data-dir') }}</n-text>
+            <n-input
+              size="small"
+              :value="browserConfig.user_data_dir ?? ''"
+              :placeholder="t('maa.control.browser.user-data-dir-placeholder')"
+              @update:value="v => configBrowser({ user_data_dir: v || undefined })"
+            />
+          </template>
+          <n-text v-if="browserMeta.url_regex" depth="3">
+            {{ t('maa.control.browser.url-regex') }}: {{ browserMeta.url_regex }}
+          </n-text>
+          <n-text v-if="browserMeta.title_regex" depth="3">
+            {{ t('maa.control.browser.title-regex') }}: {{ browserMeta.title_regex }}
+          </n-text>
+        </template>
+
+        <template v-else>
+          <n-text v-if="browserMeta.url" depth="3">
+            {{ t('maa.control.browser.url') }}: {{ browserMeta.url }}
+          </n-text>
+          <n-text v-if="browserMeta.headless !== undefined" depth="3">
+            {{ t('maa.control.browser.headless') }}: {{ browserMeta.headless ? 'true' : 'false' }}
+          </n-text>
+          <n-text v-if="browserMeta.width && browserMeta.height" depth="3">
+            {{ t('maa.control.browser.viewport') }}: {{ browserMeta.width }} ×
+            {{ browserMeta.height }}
+          </n-text>
+          <n-text depth="3">{{ t('maa.control.browser.executable') }}</n-text>
+          <n-input
+            size="small"
+            :value="browserConfig.executable ?? ''"
+            :placeholder="t('maa.control.browser.executable-placeholder')"
+            @update:value="v => configBrowser({ executable: v || undefined })"
+          />
+          <n-text depth="3">{{ t('maa.control.browser.user-data-dir') }}</n-text>
+          <n-input
+            size="small"
+            :value="browserConfig.user_data_dir ?? ''"
+            :placeholder="t('maa.control.browser.user-data-dir-placeholder')"
+            @update:value="v => configBrowser({ user_data_dir: v || undefined })"
+          />
+        </template>
       </n-flex>
     </n-card>
   </template>

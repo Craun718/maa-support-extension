@@ -159,6 +159,11 @@ export class WebviewControlService extends BaseService {
           this.provider?.response(data.seq, (await ipc?.refreshMacos()) ?? [])
           break
         }
+        case 'refreshBrowser': {
+          const ipc = await serverService.ensureServer()
+          this.provider?.response(data.seq, (await ipc?.refreshBrowser(data.connection)) ?? [])
+          break
+        }
         case 'configAdb':
           interfaceService.reduceConfig({
             adb: {
@@ -200,6 +205,14 @@ export class WebviewControlService extends BaseService {
           interfaceService.reduceConfig({
             macos: {
               window_id: data.window_id
+            }
+          })
+          break
+        case 'configBrowser':
+          interfaceService.reduceConfig({
+            browser: {
+              ...interfaceService.interfaceConfigJson?.browser,
+              ...data.browser
             }
           })
           break

@@ -27,6 +27,7 @@ import { isMaaAssistantArknights } from '../utils/fs'
 import { logger } from '../utils/logger'
 import { BaseService } from './context'
 import {
+  browserControllerMinimumMaaVersion,
   iosControllerMinimumMaaVersion,
   linuxControllerMinimumMaaVersion,
   macosControllerMinimumMaaVersion
@@ -828,7 +829,9 @@ export class InterfaceService extends BaseService {
         ? iosControllerMinimumMaaVersion
         : ctrlInfo?.type === 'MacOS'
           ? macosControllerMinimumMaaVersion
-          : undefined
+          : ctrlInfo?.type === 'Browser'
+            ? browserControllerMinimumMaaVersion
+            : undefined
     if (
       controllerMinimumVersion &&
       semVerCompare(nativeService.version, controllerMinimumVersion) === -1
